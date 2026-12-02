@@ -97,6 +97,7 @@ def raas_arquivo(nome: str):
     c = pl.col("CIDPRI")
     df = df.with_columns(pl.col("DT_ATEND").str.slice(0, 6).alias("cmp"),
                          pl.when(c.str.starts_with("F63")).then(c).when(c.str.starts_with("F")).then(c.str.slice(0, 3))
+                         .when(c.str.starts_with("Z726")).then(pl.lit("Z726"))  # exploratório, fora dos modelos
                          .otherwise(pl.lit("outro")).alias("cid"))
     por_cid = df.group_by("cmp", "cid", pl.col("SEXOPAC").alias("sexo"), faixa_etaria().alias("faixa"),
                           (pl.col("DT_INICIO").str.slice(0, 6) == pl.col("cmp")).alias("inicio")).agg(
@@ -148,7 +149,7 @@ def serie_aps() -> pl.DataFrame:
 
     t = largo("total").select("cmp", jogo=pl.col("jogo_cid"), referencia=pl.sum_horizontal(REF_SISAB),
                               controle=pl.sum_horizontal(CONTROLE_SISAB), trico=pl.col("tricotilomania_cid"),
-                              ref_ampla=pl.sum_horizontal(REF_SISAB + CIAP_SISAB))
+                              ref_ampla=pl.sum_horizontal(REF_SISAB + CIAP_SISAB), z726=pl.col("z726_cid"))
     for s in "FM":  # os recortes por sexo do SISAB não trazem F63.1–F63.3
         t = t.join(largo("sexo", s).select("cmp", pl.col("jogo_cid").alias(f"jogo_{s}"),
                                            pl.sum_horizontal(REF_SISAB).alias(f"referencia_{s}")), on="cmp")
@@ -161,8 +162,8 @@ def serie_caps() -> pl.DataFrame:
     jogo, ref = cid == "F630", cid.is_in(REF_CID)
     t = d.group_by("cmp").agg(
         jogo=r.filter(jogo).sum(), controle=r.filter(cid.is_in(CONTROLE_CID)).sum(), trico=r.filter(cid == "F633").sum(),
-        inespec=r.filter(cid.is_in(INESPEC_CID)).sum(),
-        referencia=r.filter(ref).sum(), mental=r.filter(cid != "outro").sum(), total=r.sum(),
+        inespec=r.filter(cid.is_in(INESPEC_CID)).sum(), z726=r.filter(cid == "Z726").sum(),
+        referencia=r.filter(ref).sum(), mental=r.filter(cid.str.starts_with("F")).sum(), total=r.sum(),
         jogo_inicio=r.filter(jogo & ini).sum(), referencia_inicio=r.filter(ref & ini).sum(),
         jogo_F=r.filter(jogo & (sx == "F")).sum(), jogo_M=r.filter(jogo & (sx == "M")).sum(),
         referencia_F=r.filter(ref & (sx == "F")).sum(), referencia_M=r.filter(ref & (sx == "M")).sum())

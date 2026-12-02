@@ -34,6 +34,9 @@ CODIGOS = {
 # controle: outros transtornos de impulso, sem relação com jogo (mesma lógica do placebo do CAPS). Consultados só no
 # total, em arquivos próprios (placebo-total_<ano>.csv), para não mexer nas consultas já guardadas.
 PLACEBO = {"F631-1": "piromania_cid", "F632-1": "cleptomania_cid", "F633-1": "tricotilomania_cid"}
+# exploratório: Z72.6 ("mania de jogo e apostas", capítulo Z: registra o comportamento, sem diagnóstico de transtorno).
+# Só no total, em arquivos próprios (z726-total_<ano>.csv), pelo mesmo motivo do placebo.
+Z726 = {"Z726-1": "z726_cid"}
 FAIXAS = {"0-17": (0, 17), "18-24": (18, 24), "25-34": (25, 34), "35-44": (35, 44), "45-59": (45, 59), "60+": (60, 130)}
 
 
@@ -86,7 +89,7 @@ def main():
     x = a.parse_args()
     PASTA.mkdir(parents=True, exist_ok=True)
     anos = range(x.inicio, int(x.fim[:4]) + 1)
-    consultas = ([(nome.replace("=", "_"), extra, CODIGOS, x.inicio) for nome, extra in recortes()] + [("placebo-total", [], PLACEBO, x.inicio)]
+    consultas = ([(nome.replace("=", "_"), extra, CODIGOS, x.inicio) for nome, extra in recortes()] + [("placebo-total", [], PLACEBO, x.inicio), ("z726-total", [], Z726, x.inicio)]
                  + [(nome, extra, CODIGOS, 2022) for nome, extra in recortes_cruzados()])
     for nome, extra, codigos, desde in consultas:
         for ano in anos:
@@ -105,7 +108,7 @@ def main():
     # junta tudo em formato longo: cmp, recorte, código, atendimentos
     linhas = []
     for arq in sorted(PASTA.glob("*.csv")):
-        nome = arq.stem.rsplit("_", 1)[0].removeprefix("placebo-")
+        nome = re.sub(r"^(placebo|z726)-", "", arq.stem.rsplit("_", 1)[0])
         tipo, _, valor = nome.partition("_")
         rows = list(csv.reader(open(arq)))
         if len(rows) < 2:
@@ -118,7 +121,7 @@ def main():
         for r in rows[1:]:
             for cod, v in zip(cods, r[1:]):
                 linhas.append({"cmp": r[0], "recorte": tipo, "valor": valor or "total", "codigo": cod,
-                               "grupo": (CODIGOS | PLACEBO).get(cod, cod), "atendimentos": int(v.replace(".", "") or 0)})
+                               "grupo": (CODIGOS | PLACEBO | Z726).get(cod, cod), "atendimentos": int(v.replace(".", "") or 0)})
     df = pl.DataFrame(linhas).sort("recorte", "valor", "grupo", "cmp")
     df.write_parquet(pasta("atencao_primaria") / "sisab_aps.parquet")
     print(f"✓ data/atencao_primaria/processed/sisab_aps.parquet ({df.height:,} linhas)")

@@ -147,6 +147,23 @@ def main():
             if k_ != "diagnóstico":
                 NUM[f"cond.{r_['diagnóstico']}.{k_}"] = num(val) if k_ == "atendimentos" else dec(val)
 
+    out("\n3d. Exploratório, fora dos modelos: Z72.6 (\"mania de jogo e apostas\"; capítulo Z, registra o comportamento sem "
+        "diagnóstico de transtorno). Na APS, um atendimento pode ter Z72.6 e F63.0 ao mesmo tempo, então Z72.6 + F63.0 não "
+        "é o número de atendimentos distintos.")
+    for f, df in (("aps", a), ("caps", c)):
+        z, j, rf = pl.col("z726"), pl.col("jogo"), pl.col("referencia")
+        an = (df.with_columns(ano=pl.col("cmp").str.slice(0, 4).cast(pl.Int32)).group_by("ano")
+              .agg(z.sum(), j.sum(), rf.sum(), meses=pl.len(), zerados=(z == 0).sum()).sort("ano"))
+        out(f"\n{f.upper()}")
+        tabela(an.select("ano", "meses", z.alias("Z72.6"), j.alias("F63.0"), (1e4 * z / rf).alias("Z72.6/10 mil ref"),
+                         (1e4 * j / rf).alias("F63.0/10 mil ref"), (100 * z / (z + j)).alias("% Z72.6 em Z72.6 + F63.0"),
+                         pl.col("zerados").alias("meses com Z72.6 = 0")))
+        NUM.update({f"z726.{f}.meses": int(an["meses"].sum()), f"z726.{f}.zerados": int(an["zerados"].sum())})
+        for r_ in an.iter_rows(named=True):
+            b_ = f"z726.{f}.{r_['ano']}"
+            NUM.update({f"{b_}.n": num(r_["z726"]), f"{b_}.taxa": dec(1e4 * r_["z726"] / r_["referencia"], 2),
+                        f"{b_}.pct": r0(100 * r_["z726"] / (r_["z726"] + r_["jogo"]))})
+
     # ---------------------------------------------------------------- 4. H1: efeito principal
     secao("4. H1 — O REGISTRO DE JOGO PATOLÓGICO CRESCEU ALÉM DO CRESCIMENTO DO SISTEMA?")
     out("\n4a. Crescimento do sistema (denominadores, contagens sem offset; NB, K por BIC)")

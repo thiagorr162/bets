@@ -31,6 +31,7 @@ Os grupos de CID:
 | Referência | F32, F33, F41, F43, F10, F20 | representa o sistema: a demanda geral de saúde mental, usada como denominador |
 | Controle negativo | F63.1, F63.2, F63.3 (piromania, cleptomania, tricotilomania) | mesmo agrupamento do jogo, mesmas regras de codificação, nada a ver com apostas |
 | F63 sem especificação | F63, F63.8, F63.9 | não é controle, porque pode conter jogo; serve para ver se a alta é só codificação mais específica (só CAPS) |
+| Mania de jogo e apostas | Z72.6 | exploratório, só descritivo (3d): o capítulo Z registra o comportamento, sem diagnóstico de transtorno. Fica fora dos modelos porque não é o desfecho da hipótese e, nos CAPS, é raro demais para modelar |
 
 Registro não é pessoa. Quem está em acompanhamento gera vários registros.
 
@@ -60,6 +61,8 @@ Tabela por ano com as contagens, a taxa de jogo e do controle por 10 mil registr
 A seção 3c traz a conduta registrada ao fim do atendimento na APS (alta, retorno, encaminhamento), de jan/2025 ao fim da série, para jogo, ansiedade, depressão e álcool, a partir do relatório do SISAB com a coluna Conduta.
 
 Também há o perfil por sexo e faixa etária em 2025 (3b): a porcentagem dos registros de jogo e da referência em cada combinação de sexo e faixa. Na APS os dados vêm do recorte sexo × faixa do SISAB, disponível desde 2022. Nos CAPS vêm das RAAS. O perfil é descritivo e não tem intervalo de confiança, porque os registros de um mesmo paciente não são independentes. Registros sem sexo F/M ou sem idade ficam de fora.
+
+A seção 3d descreve o Z72.6 por ano nas duas redes: registros, taxa por 10 mil registros de referência e % do Z72.6 em Z72.6 + F63.0. Na APS um atendimento pode ter os dois códigos, então essa soma não é o número de atendimentos distintos. É material para a Discussão, sem modelo.
 
 ## 4. Pergunta principal: o registro de jogo cresceu mais que o sistema?
 
